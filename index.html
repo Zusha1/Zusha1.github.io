@@ -390,6 +390,262 @@
     .mobile-drawer a:hover { color: var(--ink); }
 
     /* =====================================================================
+       5.1. VINYL MINI PLAYER & POPOVER (Đĩa than xoay + chỉnh âm lượng)
+       ===================================================================== */
+    .music-widget {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .music-pill:hover { border-color: var(--border-strong); }
+
+    .music-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      padding: 0 10px 0 6px;
+      color: var(--ink);
+      transition: background-color 0.2s ease;
+    }
+    .music-trigger:hover { background: var(--surface-hover); }
+
+    .music-pill-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 500;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .music-pill-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .music-play-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 100%;
+      color: var(--ink-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .music-play-mini:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+    .music-playing .music-play-mini { color: var(--accent); }
+    .music-play-mini svg { width: 15px; height: 15px; }
+
+    /* Đĩa than Vinyl (xoay mượt khi phát, dừng đúng góc khi tạm dừng) */
+    @keyframes vinylSpin { to { transform: rotate(360deg); } }
+
+    .vinyl-disc {
+      position: relative;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background:
+        conic-gradient(from 20deg, rgba(255,255,255,0.14) 0deg, transparent 42deg, transparent 175deg, rgba(255,255,255,0.12) 205deg, transparent 250deg),
+        repeating-radial-gradient(circle at center, #0e0f13 0px, #0e0f13 2px, #20222b 2.6px, #0e0f13 3.6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      display: grid;
+      place-items: center;
+      animation: vinylSpin 7.5s linear infinite;
+      animation-play-state: paused;
+      will-change: transform;
+    }
+    html.light .vinyl-disc {
+      border-color: rgba(9, 9, 11, 0.2);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .music-playing .vinyl-disc { animation-play-state: running; }
+
+    .vinyl-disc--sm { width: 24px; height: 24px; }
+    .vinyl-disc--lg { width: 54px; height: 54px; }
+
+    .vinyl-label {
+      position: relative;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 35% 30%, #dc2626, #7f1d1d);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+    }
+    .vinyl-disc--sm .vinyl-label { width: 12px; height: 12px; }
+    .vinyl-disc--lg .vinyl-label { width: 26px; height: 26px; }
+
+    .vinyl-label img {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vinyl-hole {
+      position: relative;
+      z-index: 2;
+      border-radius: 50%;
+      background: #08090c;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .vinyl-disc--sm .vinyl-hole { width: 4px; height: 4px; }
+    .vinyl-disc--lg .vinyl-hole { width: 7px; height: 7px; }
+
+    /* Popover chi tiết thả xuống ngay dưới Navbar */
+    .music-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 282px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(18, 19, 24, 0.96);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), var(--card-sheen);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+    html.light .music-popover {
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+    }
+    .music-popover.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .music-pop-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .music-pop-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .music-pop-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .music-pop-artist {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .music-pop-play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+    .music-pop-play:hover { opacity: 0.88; }
+    .music-pop-play svg { width: 16px; height: 16px; }
+
+    .music-pop-vol {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+    }
+    .music-mute-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .music-mute-btn:hover { color: var(--ink); background: var(--surface-hover); }
+    .music-mute-btn svg { width: 17px; height: 17px; }
+
+    .music-range {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      outline: none;
+      cursor: pointer;
+    }
+    .music-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+    .music-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+    .music-vol-pct {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      width: 34px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
        6. HERO SECTION (Chân dung luôn nằm gọn bên phải)
        ===================================================================== */
     .hero {
@@ -641,6 +897,36 @@
       background: var(--accent-soft);
       padding: 2px 9px;
       border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+
+    /* Bảng màu chuẩn Rank Codeforces (cân chỉnh tương phản cho Dark & Light Mode) */
+    .cf-newbie     { color: #a1a1aa; background: rgba(161, 161, 170, 0.14); }
+    .cf-pupil      { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+    .cf-specialist { color: #22d3ee; background: rgba(34, 211, 238, 0.14); }
+    .cf-expert     { color: #60a5fa; background: rgba(96, 165, 250, 0.16); }
+    .cf-cm         { color: #c084fc; background: rgba(192, 132, 252, 0.16); }
+    .cf-master     { color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+    .cf-gm         { color: #f87171; background: rgba(248, 113, 113, 0.16); }
+
+    html.light .cf-newbie     { color: #52525b; background: rgba(82, 82, 91, 0.1); }
+    html.light .cf-pupil      { color: #15803d; background: rgba(21, 128, 61, 0.1); }
+    html.light .cf-specialist { color: #0e7490; background: rgba(14, 116, 144, 0.1); }
+    html.light .cf-expert     { color: #1d4ed8; background: rgba(29, 78, 216, 0.1); }
+    html.light .cf-cm         { color: #7e22ce; background: rgba(126, 34, 206, 0.1); }
+    html.light .cf-master     { color: #b45309; background: rgba(180, 83, 9, 0.12); }
+    html.light .cf-gm         { color: #b91c1c; background: rgba(185, 28, 28, 0.1); }
+
+    .cf-inline-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      vertical-align: baseline;
     }
     .tl-org {
       margin: 0 0 8px;
@@ -886,6 +1172,10 @@
       .nav-links { display: none; }
       .menu-toggle { display: inline-flex; }
       .icon-btn { min-height: 40px; min-width: 40px; }
+      .music-pill { height: 40px; }
+      .music-pill-title { display: none; }
+      .music-trigger { padding: 0 8px; }
+      .music-play-mini { width: 36px; }
       .mobile-drawer { padding: 14px 18px 18px; }
       .mobile-drawer a { padding: 8px 0; }
       .btn { min-height: 44px; justify-content: center; }
@@ -895,6 +1185,16 @@
       .contact-row { padding: 14px 14px; gap: 12px; }
       .contact-action { min-height: 40px; padding: 8px 12px; font-size: 14px; }
       #toast { left: 16px; right: 16px; bottom: 16px; justify-content: center; }
+    }
+
+    @media (max-width: 480px) {
+      .music-popover {
+        position: fixed;
+        top: 70px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+      }
     }
 
     @media (max-width: 540px) {
@@ -931,7 +1231,7 @@
         animation: none !important;
         transition: none !important;
       }
-      .brand-name, .intro-glow { animation: none !important; }
+      .brand-name, .intro-glow, .vinyl-disc { animation: none !important; }
     }
   </style>
 </head>
@@ -985,6 +1285,55 @@
       </nav>
 
       <div class="nav-actions">
+        <!-- Trình phát nhạc Đĩa than (Vinyl Mini Player + Popover âm lượng) -->
+        <div id="music-widget" class="music-widget">
+          <div class="music-pill">
+            <button id="music-popover-btn" class="music-trigger" type="button" aria-label="Mở chi tiết nhạc nền" aria-expanded="false" aria-controls="music-popover">
+              <span class="vinyl-disc vinyl-disc--sm" aria-hidden="true">
+                <span class="vinyl-label">
+                  <!-- Đặt file ảnh bìa cover.jpg vào thư mục d:\littleweb để hiện ở tâm đĩa -->
+                  <img src="./cover.jpg" alt="" onerror="this.style.display='none'" />
+                  <span class="vinyl-hole"></span>
+                </span>
+              </span>
+              <span class="music-pill-title">See You Again</span>
+            </button>
+            <span class="music-pill-sep" aria-hidden="true"></span>
+            <button id="music-play-btn" class="music-play-mini" type="button" aria-label="Phát nhạc nền" aria-pressed="false">
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              <svg class="icon-pause" style="display:none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+          </div>
+
+          <div id="music-popover" class="music-popover" role="dialog" aria-label="Điều khiển nhạc nền">
+            <div class="music-pop-top">
+              <span class="vinyl-disc vinyl-disc--lg" aria-hidden="true">
+                <span class="vinyl-label">
+                  <img src="./cover.jpg" alt="" onerror="this.style.display='none'" />
+                  <span class="vinyl-hole"></span>
+                </span>
+              </span>
+              <div class="music-pop-info">
+                <p class="music-pop-title">See You Again</p>
+                <p class="music-pop-artist">Tyler, The Creator</p>
+              </div>
+              <button id="music-pop-play" class="music-pop-play" type="button" aria-label="Phát nhạc nền" aria-pressed="false">
+                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                <svg class="icon-pause" style="display:none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              </button>
+            </div>
+
+            <div class="music-pop-vol">
+              <button id="music-mute-btn" class="music-mute-btn" type="button" aria-label="Tắt tiếng">
+                <svg id="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <svg id="icon-vol-off" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+              </button>
+              <input id="music-volume" class="music-range" type="range" min="0" max="100" value="28" aria-label="Âm lượng nhạc nền" />
+              <span id="music-vol-pct" class="music-vol-pct">28%</span>
+            </div>
+          </div>
+        </div>
+
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Chuyển giao diện Sáng hoặc Tối">
           <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="icon-moon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -1067,7 +1416,7 @@
             <div class="tl-head">
               <h3 class="tl-title">
                 Codeforces Candidate Noob
-                <span class="rating-tag">Rating 1800+</span>
+                <span id="cf-timeline-rating" class="rating-tag">Rating 1800+</span>
               </h3>
               <span class="tl-year">2025 — Hiện tại</span>
             </div>
@@ -1184,7 +1533,7 @@
             </span>
             <div class="contact-meta">
               <span class="contact-name">Codeforces</span>
-              <span class="contact-handle">@zusha2502 — 1900+</span>
+              <span id="cf-contact-meta" class="contact-handle">@Zusha — Rating 1800+</span>
             </div>
           </div>
           <span class="contact-action">Mở hồ sơ</span>
@@ -1245,10 +1594,13 @@
     </div>
   </footer>
 
-  <!-- Toast thông báo sao chép Email -->
+  <!-- Nhạc nền chuẩn đường dẫn tương đối cho GitHub Pages -->
+  <audio id="bg-music" src="./music.mp3" loop preload="none"></audio>
+
+  <!-- Toast thông báo -->
   <div id="toast" role="status" aria-live="polite">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-    <span>Đã sao chép Email!</span>
+    <span id="toast-msg">Đã sao chép Email!</span>
   </div>
 
   <!-- ===================================================================
@@ -1268,6 +1620,8 @@
       let introRaf = null;
       let introDone = false;
 
+      let onIntroFinished = null;
+
       function finishIntro() {
         if (introDone) return;
         introDone = true;
@@ -1276,6 +1630,7 @@
         if (pct) pct.textContent = '100%';
         if (loader) loader.classList.add('done');
         body.classList.add('intro-ready');
+        if (typeof onIntroFinished === 'function') onIntroFinished();
         setTimeout(() => {
           root.classList.remove('intro-lock');
           if (loader) loader.remove();
@@ -1399,7 +1754,18 @@
       const copyBtn = document.getElementById('copy-btn');
       const emailEl = document.getElementById('email-text');
       const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
       let toastTimer = null;
+
+      function showToast(message) {
+        if (!toast) return;
+        if (toastMsg && message) toastMsg.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2500);
+      }
 
       copyBtn.addEventListener('click', async () => {
         const email = emailEl.dataset.email || emailEl.textContent.trim();
@@ -1418,10 +1784,8 @@
 
         copyBtn.textContent = 'Đã sao chép';
         copyBtn.classList.add('copied');
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove('show');
+        showToast('Đã sao chép Email!');
+        setTimeout(() => {
           copyBtn.textContent = 'Sao chép';
           copyBtn.classList.remove('copied');
         }, 2500);
@@ -1549,6 +1913,308 @@
           else render();
         });
       }
+
+      // ── 7.8. CẬP NHẬT RATING CODEFORCES TỰ ĐỘNG (Zusha, cache 30 phút) ──
+      (function syncCodeforcesRating() {
+        const HANDLE = 'Zusha';
+        const CACHE_KEY = 'cf-rating-' + HANDLE;
+        const CACHE_TTL = 30 * 60 * 1000; // 30 phút
+        const tlBadge = document.getElementById('cf-timeline-rating');
+        const contactMeta = document.getElementById('cf-contact-meta');
+        if (!tlBadge && !contactMeta) return;
+
+        const RANK_CLASSES = ['cf-newbie', 'cf-pupil', 'cf-specialist', 'cf-expert', 'cf-cm', 'cf-master', 'cf-gm'];
+
+        function getRankClass(rating) {
+          if (rating < 1200) return 'cf-newbie';
+          if (rating < 1400) return 'cf-pupil';
+          if (rating < 1600) return 'cf-specialist';
+          if (rating < 1900) return 'cf-expert';
+          if (rating < 2100) return 'cf-cm';
+          if (rating < 2400) return 'cf-master';
+          return 'cf-gm';
+        }
+
+        function renderRating(data) {
+          if (!data || typeof data.rating !== 'number') return;
+          const rating = data.rating;
+          const maxRating = typeof data.maxRating === 'number' ? data.maxRating : rating;
+          const rankClass = getRankClass(rating);
+          const rankLabel = data.rank ? data.rank.replace(/\b\w/g, (c) => c.toUpperCase()) : '';
+
+          if (tlBadge) {
+            tlBadge.classList.remove(...RANK_CLASSES);
+            tlBadge.classList.add(rankClass);
+            tlBadge.textContent = maxRating > rating
+              ? 'Rating ' + rating + ' · Max ' + maxRating
+              : 'Rating ' + rating;
+            if (rankLabel) tlBadge.title = 'Codeforces ' + rankLabel;
+          }
+
+          if (contactMeta) {
+            contactMeta.textContent = '';
+            contactMeta.appendChild(document.createTextNode('@' + (data.handle || HANDLE)));
+            const pill = document.createElement('span');
+            pill.className = 'cf-inline-badge ' + rankClass;
+            pill.textContent = maxRating > rating
+              ? rating + ' (Max ' + maxRating + ')'
+              : String(rating);
+            if (rankLabel) pill.title = rankLabel;
+            contactMeta.appendChild(pill);
+          }
+        }
+
+        // 1. Đọc cache trước để hiển thị tức thì 0ms
+        let cached = null;
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (raw) cached = JSON.parse(raw);
+        } catch (e) {}
+
+        if (cached && typeof cached.rating === 'number') {
+          renderRating(cached);
+          if (cached.ts && (Date.now() - cached.ts) < CACHE_TTL) return;
+        }
+
+        // 2. Fetch âm thầm ở nền với timeout 6s
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+
+        fetch('https://codeforces.com/api/user.info?handles=' + encodeURIComponent(HANDLE), {
+          signal: controller ? controller.signal : undefined
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((json) => {
+            if (!json || json.status !== 'OK' || !Array.isArray(json.result) || !json.result[0]) return;
+            const u = json.result[0];
+            if (typeof u.rating !== 'number') return;
+            const payload = {
+              handle: u.handle || HANDLE,
+              rating: u.rating,
+              maxRating: typeof u.maxRating === 'number' ? u.maxRating : u.rating,
+              rank: u.rank || '',
+              ts: Date.now()
+            };
+            renderRating(payload);
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
+          })
+          .catch(() => {})
+          .finally(() => { if (timer) clearTimeout(timer); });
+      })();
+
+      // ── 7.9. TRÌNH PHÁT NHẠC ĐĨA THAN (Vinyl Mini Player + Fade-in + Volume) ──
+      (function initVinylPlayer() {
+        const audio = document.getElementById('bg-music');
+        const widget = document.getElementById('music-widget');
+        const popBtn = document.getElementById('music-popover-btn');
+        const popover = document.getElementById('music-popover');
+        const playBtns = [
+          document.getElementById('music-play-btn'),
+          document.getElementById('music-pop-play')
+        ].filter(Boolean);
+        const muteBtn = document.getElementById('music-mute-btn');
+        const iconVolOn = document.getElementById('icon-vol-on');
+        const iconVolOff = document.getElementById('icon-vol-off');
+        const volRange = document.getElementById('music-volume');
+        const volPct = document.getElementById('music-vol-pct');
+        if (!audio || !widget) return;
+
+        const MUSIC_PREF_KEY = 'portfolio-music';
+        const VOL_PREF_KEY = 'portfolio-volume';
+
+        let savedVol = 0.28;
+        let userMutedPref = false;
+        try {
+          const v = parseFloat(localStorage.getItem(VOL_PREF_KEY));
+          if (!Number.isNaN(v) && v >= 0 && v <= 1) savedVol = v;
+          userMutedPref = localStorage.getItem(MUSIC_PREF_KEY) === 'off';
+        } catch (e) {}
+
+        let targetVolume = savedVol;
+        let lastNonZeroVol = savedVol > 0 ? savedVol : 0.28;
+        let fadeRaf = null;
+        let waitingGesture = false;
+        let wasPlayingBeforeHide = false;
+
+        function updatePlayUI(isPlaying) {
+          widget.classList.toggle('music-playing', isPlaying);
+          playBtns.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(isPlaying));
+            btn.setAttribute('aria-label', isPlaying ? 'Tạm dừng nhạc nền' : 'Phát nhạc nền');
+            const p = btn.querySelector('.icon-play');
+            const s = btn.querySelector('.icon-pause');
+            if (p) p.style.display = isPlaying ? 'none' : 'block';
+            if (s) s.style.display = isPlaying ? 'block' : 'none';
+          });
+        }
+
+        function updateVolUI(v) {
+          const pctVal = Math.round(v * 100);
+          if (volRange) volRange.value = String(pctVal);
+          if (volPct) volPct.textContent = pctVal + '%';
+          const isZero = pctVal === 0;
+          if (iconVolOn) iconVolOn.style.display = isZero ? 'none' : 'block';
+          if (iconVolOff) iconVolOff.style.display = isZero ? 'block' : 'none';
+          if (muteBtn) muteBtn.setAttribute('aria-label', isZero ? 'Bật lại âm thanh' : 'Tắt tiếng');
+        }
+
+        function fadeVolume(from, to, ms, onDone) {
+          if (fadeRaf) cancelAnimationFrame(fadeRaf);
+          const t0 = performance.now();
+          function step(now) {
+            const p = Math.min((now - t0) / ms, 1);
+            audio.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+            if (p < 1) {
+              fadeRaf = requestAnimationFrame(step);
+            } else {
+              fadeRaf = null;
+              if (onDone) onDone();
+            }
+          }
+          fadeRaf = requestAnimationFrame(step);
+        }
+
+        function removeGestureUnlock() {
+          if (!waitingGesture) return;
+          waitingGesture = false;
+          window.removeEventListener('pointerdown', onFirstGesture);
+          window.removeEventListener('keydown', onFirstGesture);
+        }
+
+        function onFirstGesture(e) {
+          // Bỏ qua nếu người dùng đang click thẳng vào nút phát/dừng (để nút tự xử lý)
+          if (e.target && e.target.closest && e.target.closest('#music-play-btn, #music-pop-play')) {
+            removeGestureUnlock();
+            return;
+          }
+          removeGestureUnlock();
+          if (!userMutedPref && audio.paused) {
+            startMusic(false);
+          }
+        }
+
+        function armGestureUnlock() {
+          if (waitingGesture || userMutedPref) return;
+          waitingGesture = true;
+          window.addEventListener('pointerdown', onFirstGesture, { passive: true });
+          window.addEventListener('keydown', onFirstGesture, { passive: true });
+        }
+
+        async function startMusic(isManual) {
+          try {
+            audio.volume = 0;
+            await audio.play();
+            removeGestureUnlock();
+            updatePlayUI(true);
+            fadeVolume(0, targetVolume, 850);
+            if (isManual) {
+              userMutedPref = false;
+              try { localStorage.setItem(MUSIC_PREF_KEY, 'on'); } catch (e) {}
+            }
+          } catch (err) {
+            updatePlayUI(false);
+            if (err && err.name === 'NotAllowedError') {
+              if (!isManual) armGestureUnlock();
+            } else if (isManual) {
+              showToast('Không thể phát file music.mp3');
+            }
+          }
+        }
+
+        function stopMusic(savePref) {
+          removeGestureUnlock();
+          if (savePref) {
+            userMutedPref = true;
+            try { localStorage.setItem(MUSIC_PREF_KEY, 'off'); } catch (e) {}
+          }
+          updatePlayUI(false);
+          if (!audio.paused) {
+            fadeVolume(audio.volume, 0, 240, () => audio.pause());
+          }
+        }
+
+        function togglePlay() {
+          if (audio.paused) startMusic(true);
+          else stopMusic(true);
+        }
+
+        // Khởi tạo giao diện âm lượng ban đầu
+        updateVolUI(targetVolume);
+        audio.volume = targetVolume;
+
+        playBtns.forEach((btn) => btn.addEventListener('click', togglePlay));
+
+        // Chỉnh thanh âm lượng trực tiếp
+        if (volRange) {
+          volRange.addEventListener('input', () => {
+            if (fadeRaf) { cancelAnimationFrame(fadeRaf); fadeRaf = null; }
+            const v = Number(volRange.value) / 100;
+            targetVolume = v;
+            if (v > 0) lastNonZeroVol = v;
+            audio.volume = v;
+            updateVolUI(v);
+            try { localStorage.setItem(VOL_PREF_KEY, String(v)); } catch (e) {}
+          });
+        }
+
+        // Nút Mute / Unmute nhanh trong Popover
+        if (muteBtn) {
+          muteBtn.addEventListener('click', () => {
+            if (fadeRaf) { cancelAnimationFrame(fadeRaf); fadeRaf = null; }
+            const nextVol = targetVolume > 0 ? 0 : lastNonZeroVol;
+            targetVolume = nextVol;
+            audio.volume = nextVol;
+            updateVolUI(nextVol);
+            try { localStorage.setItem(VOL_PREF_KEY, String(nextVol)); } catch (e) {}
+          });
+        }
+
+        // Mở / Đóng Popover chi tiết
+        function setPopover(open) {
+          if (!popover || !popBtn) return;
+          popover.classList.toggle('open', open);
+          popBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        if (popBtn && popover) {
+          popBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setPopover(!popover.classList.contains('open'));
+          });
+          document.addEventListener('click', (e) => {
+            if (popover.classList.contains('open') && !widget.contains(e.target)) {
+              setPopover(false);
+            }
+          });
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && popover.classList.contains('open')) {
+              setPopover(false);
+            }
+          });
+        }
+
+        // Tự tạm dừng khi ẩn tab và phát tiếp khi quay lại
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            wasPlayingBeforeHide = !audio.paused;
+            if (wasPlayingBeforeHide) {
+              if (fadeRaf) { cancelAnimationFrame(fadeRaf); fadeRaf = null; }
+              audio.pause();
+              updatePlayUI(false);
+            }
+          } else if (wasPlayingBeforeHide && !userMutedPref) {
+            wasPlayingBeforeHide = false;
+            startMusic(false);
+          }
+        });
+
+        // Kích hoạt tự phát khi rèm Intro mở (hoặc ngay lập tức nếu reduce-motion)
+        function triggerAutoStart() {
+          if (!userMutedPref) startMusic(false);
+        }
+        if (introDone) triggerAutoStart();
+        else onIntroFinished = triggerAutoStart;
+      })();
     })();
   </script>
 </body>
