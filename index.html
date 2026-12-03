@@ -1377,7 +1377,7 @@
       <div class="portrait-frame hero-anim hero-a5">
         <div class="portrait-fallback" aria-hidden="true">ĐTD</div>
         <img
-          src="https://scontent.fsgn2-3.fna.fbcdn.net/v/t39.30808-1/735178672_956206070797499_341489825530138397_n.jpg?stp=c4.0.287.287a_dst-jpg_tt6&cstp=mx287x287&ctp=s200x200&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=1d2534&_nc_eui2=AeHuo5ZbR2UJYUrWXBjOxudXmhay_5HyVPmaFrL_kfJU-WV7KD_wFIWTghDpADrMO8qaq2inD2y5jK4Qu9FzUeH1&_nc_ohc=A7UD7oFfQj8Q7kNvwHZ22FX&_nc_oc=AdpZP8xg5FFf6uHHTb_pI-lGonbtXYLbAYoQcaFUi4qU1xV90heryuqckD280MKvUro&_nc_zt=24&_nc_ht=scontent.fsgn2-3.fna&_nc_gid=lK5fZqmVZjwdT8Dd5ny2nw&_nc_ss=7b2a8&oh=00_AQQG7xdeQ6RRtJDraL9aS1UYMfRMBmsVH4vNPKxhr7a_MA&oe=6AFFA769"
+          src="./avatar.jpg"
           alt="Ảnh đại diện Đinh Tiến Dũng"
           decoding="async"
           fetchpriority="high"
@@ -1595,7 +1595,7 @@
   </footer>
 
   <!-- Nhạc nền chuẩn đường dẫn tương đối cho GitHub Pages -->
-  <audio id="bg-music" src="./music.mp3" loop preload="none"></audio>
+  <audio id="bg-music" src="./music.mp3" loop preload="metadata"></audio>
 
   <!-- Toast thông báo -->
   <div id="toast" role="status" aria-live="polite">
@@ -2033,10 +2033,20 @@
         let targetVolume = savedVol;
         let lastNonZeroVol = savedVol > 0 ? savedVol : 0.28;
         let fadeRaf = null;
+        let playToken = 0;
+        let isPlayingIntent = false;
         let waitingGesture = false;
         let wasPlayingBeforeHide = false;
 
+        function cancelFade() {
+          if (fadeRaf) {
+            cancelAnimationFrame(fadeRaf);
+            fadeRaf = null;
+          }
+        }
+
         function updatePlayUI(isPlaying) {
+          isPlayingIntent = isPlaying;
           widget.classList.toggle('music-playing', isPlaying);
           playBtns.forEach((btn) => {
             btn.setAttribute('aria-pressed', String(isPlaying));
@@ -2101,9 +2111,15 @@
         }
 
         async function startMusic(isManual) {
+          const token = ++playToken;
+          cancelFade();
+          if (audio.error) {
+            audio.load();
+          }
           try {
             audio.volume = 0;
             await audio.play();
+            if (token !== playToken) return;
             removeGestureUnlock();
             updatePlayUI(true);
             fadeVolume(0, targetVolume, 850);
@@ -2112,16 +2128,20 @@
               try { localStorage.setItem(MUSIC_PREF_KEY, 'on'); } catch (e) {}
             }
           } catch (err) {
+            if (token !== playToken) return;
+            if (err && err.name === 'AbortError') return;
             updatePlayUI(false);
             if (err && err.name === 'NotAllowedError') {
               if (!isManual) armGestureUnlock();
             } else if (isManual) {
-              showToast('Không thể phát file music.mp3');
+              showToast('Không tải được ./music.mp3 — kiểm tra file đã có cùng thư mục');
             }
           }
         }
 
         function stopMusic(savePref) {
+          const token = ++playToken;
+          cancelFade();
           removeGestureUnlock();
           if (savePref) {
             userMutedPref = true;
@@ -2129,12 +2149,14 @@
           }
           updatePlayUI(false);
           if (!audio.paused) {
-            fadeVolume(audio.volume, 0, 240, () => audio.pause());
+            fadeVolume(audio.volume, 0, 220, () => {
+              if (token === playToken) audio.pause();
+            });
           }
         }
 
         function togglePlay() {
-          if (audio.paused) startMusic(true);
+          if (!isPlayingIntent) startMusic(true);
           else stopMusic(true);
         }
 
