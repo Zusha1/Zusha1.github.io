@@ -5,6 +5,7 @@ import {
   getCodeforcesTier,
   type CodeforcesProfile,
 } from '@/utils/codeforces';
+import { ScrollReveal } from './ScrollReveal';
 
 interface AchievementsSectionProps {
   cfProfile: CodeforcesProfile | null;
@@ -35,7 +36,7 @@ export function AchievementsSection({ cfProfile }: AchievementsSectionProps) {
       id="achievements"
       className="py-16 sm:py-20 scroll-mt-16 border-b border-zinc-200 dark:border-zinc-800/80"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div className="space-y-2">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
             01. Thành tích &amp; Học vấn
@@ -49,7 +50,7 @@ export function AchievementsSection({ cfProfile }: AchievementsSectionProps) {
         <div
           role="group"
           aria-label="Lọc thành tích theo nhóm"
-          className="inline-flex items-center gap-1 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-[#111114] self-start md:self-auto"
+          className="inline-flex items-center gap-1 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-[#121318] self-start md:self-auto shrink-0"
         >
           {FILTER_OPTIONS.map((opt) => {
             const active = filter === opt.id;
@@ -70,60 +71,67 @@ export function AchievementsSection({ cfProfile }: AchievementsSectionProps) {
             );
           })}
         </div>
-      </div>
+      </ScrollReveal>
 
-      {/* Architectural Editorial Ledger Rows */}
-      <div data-testid="achievements-list" className="divide-y divide-zinc-200 dark:divide-zinc-800/80 border-t border-b border-zinc-200 dark:border-zinc-800/80">
-        {visibleItems.map((item) => (
-          <article
-            key={item.id}
-            data-testid={`achievement-item-${item.id}`}
-            className="py-7 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start"
-          >
-            {/* Left Meta Column */}
-            <div className="md:col-span-3 space-y-1">
-              <p className="font-mono text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
-                {item.period}
-              </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {item.categoryLabel}
-                {item.isLatest ? ' · Mới nhất' : ''}
-              </p>
-            </div>
-
-            {/* Right Content Column */}
-            <div className="md:col-span-9 space-y-2.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-                  {item.title}
-                </h3>
-                {item.isCodeforces && (
-                  <span
-                    data-testid="cf-achievement-rating"
-                    className={`font-mono text-xs sm:text-sm font-medium tabular-nums ${cfTier.textClass}`}
-                  >
-                    {cfSummary}
-                  </span>
-                )}
+      {/* Elevated Editorial Achievement Cards */}
+      <div data-testid="achievements-list" className="space-y-4">
+        {visibleItems.map((item, idx) => (
+          <ScrollReveal key={item.id} delayMs={idx * 65}>
+            <article
+              data-testid={`achievement-item-${item.id}`}
+              className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white/95 dark:bg-[#121318]/92 backdrop-blur-sm p-6 sm:p-7 shadow-xs dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start"
+            >
+              {/* Left Meta Column */}
+              <div className="md:col-span-3 space-y-1">
+                <p
+                  className={`font-mono text-sm font-medium tabular-nums ${
+                    item.isLatest
+                      ? 'text-blue-600 dark:text-blue-400'
+                      : 'text-zinc-900 dark:text-zinc-100'
+                  }`}
+                >
+                  {item.period}
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {item.categoryLabel}
+                  {item.isLatest ? ' · Mới nhất' : ''}
+                </p>
               </div>
 
-              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                {item.organization}
-              </p>
+              {/* Right Content Column */}
+              <div className="md:col-span-9 space-y-2.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                    {item.title}
+                  </h3>
+                  {item.isCodeforces && (
+                    <span
+                      data-testid="cf-achievement-rating"
+                      className={`font-mono text-xs sm:text-sm font-medium tabular-nums ${cfTier.textClass}`}
+                    >
+                      {cfSummary}
+                    </span>
+                  )}
+                </div>
 
-              <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-[65ch]">
-                {item.summary}
-              </p>
+                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  {item.organization}
+                </p>
 
-              {item.highlights && item.highlights.length > 0 && (
-                <ul className="pt-1 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 list-disc pl-5 max-w-[65ch]">
-                  {item.highlights.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </article>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-[65ch]">
+                  {item.summary}
+                </p>
+
+                {item.highlights && item.highlights.length > 0 && (
+                  <ul className="pt-1 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 list-disc pl-5 max-w-[65ch]">
+                    {item.highlights.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          </ScrollReveal>
         ))}
       </div>
     </section>
