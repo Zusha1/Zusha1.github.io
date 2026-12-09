@@ -46,8 +46,8 @@ export const PROFILE = {
   email: 'tiendunglop4.2@gmail.com',
   codeforcesHandle: 'Zusha',
   fallbackRating: 1800,
-  avatarSrc: '/avatar.jpg',
-  qrSrc: '/qr-code.png',
+  avatarSrc: './avatar.jpg',
+  qrSrc: './qr-code.png',
   bio: 'Đam mê giải quyết bài toán thuật toán tối ưu trên Codeforces, xây dựng các ứng dụng web tốc độ cao, giao diện tối giản và trải nghiệm người dùng mượt mà. Luôn tìm tòi và thử thách bản thân với những công nghệ mới.',
   roles: [
     'Competitive Programmer',
@@ -58,8 +58,8 @@ export const PROFILE = {
     title: 'See You Again',
     artist: 'Tyler, The Creator',
     album: 'Flower Boy',
-    audioSrc: '/music.mp3',
-    coverSrc: '/cover.jpg',
+    audioSrc: './music.mp3',
+    coverSrc: './cover.jpg',
   },
 } as const;
 
